@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Engineering Testing Machines Store</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: "Segoe UI", sans-serif;
+      background-color: #f3f4f6;
+      color: #111827;
+    }
+    header {
+      background-color: #1e3a8a;
+      color: white;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    h1 {
+      margin: 0;
+    }
+    .btn {
+      background-color: #2563eb;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 16px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .btn:hover {
+      background-color: #1d4ed8;
+    }
+    .container {
+      max-width: 1100px;
+      margin: 30px auto;
+      padding: 20px;
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    .login-container, .store-container { display: none; }
+    .active { display: block; }
+    input[type=email] {
+      width: 100%;
+      padding: 10px;
+      margin: 15px 0;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+    .products {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: #f9fafb;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+      transition: 0.3s;
+    }
+    .card:hover { transform: scale(1.03); }
+    .card img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+    }
+    .card-content {
+      padding: 15px;
+      text-align: center;
+    }
+    footer {
+      text-align: center;
+      background: #111827;
+      color: white;
+      padding: 20px;
+      margin-top: 40px;
+    }
+    #cart {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: white;
+      padding: 15px;
+      width: 260px;
+      border-radius: 10px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+      display: none;
+    }
+    #cart ul { list-style: none; padding: 0; margin: 10px 0; max-height: 150px; overflow-y: auto; }
+    #cart li { padding: 5px 0; border-bottom: 1px solid #eee; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Engineering Machines Store</h1>
+    <button id="logoutBtn" class="btn" style="display:none;">Logout</button>
+  </header>
+
+  <div class="container login-container active" id="loginContainer">
+    <h2>Login to Continue</h2>
+    <p>Enter your email address to access the store.</p>
+    <input type="email" id="emailInput" placeholder="Enter your email" required />
+    <button class="btn" onclick="login()">Login</button>
+  </div>
+
+  <div class="container store-container" id="storeContainer">
+    <h2>Welcome, <span id="userEmail"></span>!</h2>
+    <p>Explore our selection of high-quality engineering testing machines.</p>
+    <div class="products" id="product-list"></div>
+  </div>
+
+  <div id="cart">
+    <h3>Cart (<span id="cart-count">0</span>)</h3>
+    <ul id="cart-items"></ul>
+    <button class="btn" onclick="placeOrder()">Place Order</button>
+  </div>
+
+  <footer>
+    <p>© 2025 Engineering Machines Store. All Rights Reserved.</p>
+  </footer>
+
+  <script>
+    const products = [
+      { id: 1, name: "Universal Testing Machine", price: 250000, img: "https://upload.wikimedia.org/wikipedia/commons/8/82/Universal_testing_machine.jpg" },
+      { id: 2, name: "Compression Testing Machine", price: 180000, img: "https://www.civilprojectsonline.com/wp-content/uploads/2017/08/compression-testing-machine.jpg" },
+      { id: 3, name: "Rebound Hammer", price: 12000, img: "https://www.civiljungle.com/wp-content/uploads/2021/02/Rebound-Hammer-Test.jpg" },
+      { id: 4, name: "Los Angeles Abrasion Machine", price: 150000, img: "https://3.imimg.com/data3/DP/NN/MY-992511/los-angeles-abrasion-testing-machine.jpg" },
+      { id: 5, name: "CBR Testing Apparatus", price: 90000, img: "https://www.civilprojects.com/wp-content/uploads/2021/05/CBR-Apparatus.jpg" }
+    ];
+
+    const cart = [];
+
+    function login() {
+      const email = document.getElementById("emailInput").value.trim();
+      if (!email) { alert("Please enter your email."); return; }
+      document.getElementById("userEmail").textContent = email;
+      document.getElementById("loginContainer").classList.remove("active");
+      document.getElementById("storeContainer").classList.add("active");
+      document.getElementById("logoutBtn").style.display = "block";
+      displayProducts();
+    }
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      document.getElementById("storeContainer").classList.remove("active");
+      document.getElementById("loginContainer").classList.add("active");
+      document.getElementById("logoutBtn").style.display = "none";
+      cart.length = 0; updateCart();
+    });
+
+    function displayProducts() {
+      const container = document.getElementById("product-list");
+      container.innerHTML = "";
+      products.forEach(p => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <img src="${p.img}" alt="${p.name}" />
+          <div class="card-content">
+            <h3>${p.name}</h3>
+            <p>₱${p.price.toLocaleString()}</p>
+            <button class='btn' onclick='addToCart(${p.id})'>Add to Cart</button>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function addToCart(id) {
+      const product = products.find(p => p.id === id);
+      cart.push(product);
+      updateCart();
+    }
+
+    function updateCart() {
+      const cartBox = document.getElementById("cart");
+      const count = document.getElementById("cart-count");
+      const items = document.getElementById("cart-items");
+      count.textContent = cart.length;
+      items.innerHTML = cart.map((item, idx) => `<li>${item.name} <button style="float:right" onclick="removeFromCart(${idx})">×</button></li>`).join('');
+      cartBox.style.display = cart.length ? "block" : "none";
+    }
+
+    function removeFromCart(index) {
+      cart.splice(index, 1);
+      updateCart();
+    }
+
+    function placeOrder() {
+      if (!cart.length) return alert("Your cart is empty.");
+      alert(`Order placed for ${cart.length} item(s)! Thank you for your purchase.`);
+      cart.length = 0;
+      updateCart();
+    }
+  </script>
+</body>
+</html>
